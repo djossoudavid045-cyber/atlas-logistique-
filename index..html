@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Atlas Logistique - Plateforme Multi-Flux</title>
+<style>
+    body {
+        margin: 0;
+        font-family: Arial, sans-serif;
+        background: #f5f7fa;
+        color: #222;
+    }
+
+    header {
+        background: #0a2a66;
+        padding: 20px;
+        text-align: center;
+        color: white;
+        font-size: 28px;
+        font-weight: bold;
+    }
+
+    .container {
+        width: 90%;
+        max-width: 800px;
+        margin: 20px auto;
+        background: white;
+        padding: 20px;
+        border-radius: 10px;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+
+    h2 {
+        text-align: center;
+        margin-bottom: 20px;
+        color: #0a2a66;
+    }
+
+    input, select {
+        width: 100%;
+        padding: 12px;
+        margin: 8px 0;
+        border: 1px solid #ccc;
+        border-radius: 6px;
+        font-size: 15px;
+    }
+
+    button {
+        width: 100%;
+        padding: 14px;
+        margin-top: 10px;
+        background: #0a2a66;
+        color: white;
+        font-size: 18px;
+        border: none;
+        border-radius: 8px;
+    }
+
+    button:hover {
+        background: #0a3a88;
+    }
+
+    .result {
+        background: #e8f0ff;
+        padding: 15px;
+        border-left: 4px solid #0a2a66;
+        margin-top: 20px;
+        border-radius: 6px;
+    }
+
+    .tracking {
+        margin-top: 30px;
+    }
+
+    .steps {
+        display: flex;
+        justify-content: space-between;
+        margin-top: 10px;
+    }
+
+    .step {
+        width: 22%;
+        padding: 10px;
+        text-align: center;
+        background: #eee;
+        border-radius: 6px;
+        font-size: 14px;
+    }
+
+    .active {
+        background: #0a2a66;
+        color: white;
+    }
+
+    .qr-section {
+        text-align: center;
+        margin-top: 30px;
+    }
+
+    .qr-section img {
+        width: 180px;
+        border-radius: 12px;
+    }
+</style>
+</head>
+
+<body>
+
+<header>Atlas Logistique</header>
+
+<div class="container">
+    <h2>Simulateur de prix</h2>
+
+    <label>Pays d'origine :</label>
+    <select id="origine">
+        <option value="">Sélectionner</option>
+        <option>France</option>
+        <option>USA</option>
+        <option>Turquie</option>
+        <option>Chine</option>
+        <option>Côte d'Ivoire</option>
+        <option>Sénégal</option>
+        <option>Dubaï</option>
+    </select>
+
+    <label>Pays de destination :</label>
+    <select id="destination">
+        <option value="">Sélectionner</option>
+        <option>France</option>
+        <option>USA</option>
+        <option>Turquie</option>
+        <option>Chine</option>
+        <option>Côte d'Ivoire</option>
+        <option>Sénégal</option>
+        <option>Dubaï</option>
+    </select>
+
+    <label>Poids réel (kg) :</label>
+    <input type="number" id="poids" placeholder="Ex: 5">
+
+    <label>Dimensions (cm) :</label>
+    <input type="number" id="longueur" placeholder="Longueur">
+    <input type="number" id="largeur" placeholder="Largeur">
+    <input type="number" id="hauteur" placeholder="Hauteur">
+
+    <label>Valeur déclarée (CFA) :</label>
+    <input type="number" id="valeur" placeholder="Ex: 150000">
+
+    <label>
+        <input type="checkbox" id="assurance"> Inclure assurance (3%)
+    </label>
+
+    <button onclick="calcul()">Calculer le prix</button>
+
+    <div id="result" class="result" style="display:none;"></div>
+
+    <div class="tracking">
+        <h2>Suivi d'expédition</h2>
+        <div class="steps">
+            <div class="step active">Collecte</div>
+            <div class="step active">Vol</div>
+            <div class="step">Douane</div>
+            <div class="step">Livraison</div>
+        </div>
+    </div>
+
+    <div class="qr-section">
+        <h2>Support WhatsApp</h2>
+        <img src="[files.use.ai](https://files.use.ai/files/chat%2Ffiles%2Fbaa9ae4d-3a8a-4065-9c3f-e8dda32ed791-agentic-image-1778462849260-0.png)" alt="QR WhatsApp">
+        <p>Scannez pour contacter Atlas Logistique</p>
+    </div>
+
+</div>
+
+<script>
+function calcul() {
+
+    const origine = document.getElementById("origine").value;
+    const destination = document.getElementById("destination").value;
+    const poids = parseFloat(document.getElementById("poids").value);
+    const longueur = parseFloat(document.getElementById("longueur").value);
+    const largeur = parseFloat(document.getElementById("largeur").value);
+    const hauteur = parseFloat(document.getElementById("hauteur").value);
+    const valeur = parseFloat(document.getElementById("valeur").value);
+    const assuranceCheck = document.getElementById("assurance").checked;
+
+    if (!origine || !destination || !poids) {
+        alert("Veuillez remplir les champs obligatoires.");
+        return;
+    }
+
+    const poidsVol = (longueur * largeur * hauteur) / 5000;
+    const poidsFact = Math.max(poids, poidsVol);
+
+    const tarifKg = 6500;
+    const tarifCompagnie = poidsFact * tarifKg;
+    const margeFixe = poidsFact <= 10 ? 35000 : 50000;
+    const commission = 0.05 * (tarifCompagnie + margeFixe);
+    const assurance = assuranceCheck ? 0.03 * valeur : 0;
+    const avantChange = tarifCompagnie + margeFixe + commission + assurance;
+    const margeChange = 0.03 * avantChange;
+
+    const total = Math.round(avantChange + margeChange);
+
+    document.getElementById("result").style.display = "block";
+    document.getElementById("result").innerHTML = `
+        <b>Poids facturé :</b> ${poidsFact.toFixed(2)} kg <br>
+        <b>Tarif compagnie :</b> ${tarifCompagnie.toLocaleString()} F CFA <br>
+        <b>Marge fixe :</b> ${margeFixe.toLocaleString()} F CFA <br>
+        <b>Commission (5%) :</b> ${commission.toLocaleString()} F CFA <br>
+        <b>Assurance :</b> ${assurance.toLocaleString()} F CFA <br>
+        <b>Marge de change (3%) :</b> ${margeChange.toLocaleString()} F CFA <br><br>
+        <h3>Total : ${total.toLocaleString()} F CFA</h3>
+    `;
+}
+</script>
+
+</body>
+</html>
